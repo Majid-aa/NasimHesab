@@ -1,0 +1,160 @@
+﻿@page "/fiscal-years"
+@inject IHttpClientFactory HttpClientFactory
+@inject ISnackbar Snackbar
+
+<PageTitle>سال‌های مالی - نسیم حساب</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-4">سال‌های مالی</MudText>
+
+<MudPaper Elevation="2" Class="pa-4 mb-4">
+    <MudText Typo="Typo.h6" Class="mb-3">افزودن سال مالی جدید</MudText>
+    <MudGrid>
+        <MudItem xs="12" sm="3">
+            <MudTextField @bind-Value="_newYear.Title" Label="عنوان سال مالی" Placeholder="مثلاً سال مالی 1405" />
+        </MudItem>
+        <MudItem xs="12" sm="3">
+            <MudDatePicker @bind-Date="_newYear.StartDate" Label="تاریخ شروع" />
+        </MudItem>
+        <MudItem xs="12" sm="3">
+            <MudDatePicker @bind-Date="_newYear.EndDate" Label="تاریخ پایان" />
+        </MudItem>
+        <MudItem xs="12" sm="2">
+            <MudCheckBox @bind-Value="_newYear.IsCurrent" Label="سال مالی جاری" Color="Color.Primary" />
+        </MudItem>
+        <MudItem xs="12" sm="1" Class="d-flex align-center">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" OnClick="@SaveFiscalYear" Disabled="@_saving">
+                ثبت
+            </MudButton>
+        </MudItem>
+    </MudGrid>
+</MudPaper>
+
+<MudPaper Elevation="2" Class="pa-4">
+    <MudText Typo="Typo.h6" Class="mb-3">لیست سال‌های مالی</MudText>
+
+    @if (_loading)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+    else
+    {
+        <MudTable Items="@_years" Hover="true" Striped="true" Dense="true">
+            <HeaderContent>
+                <MudTh>عنوان</MudTh>
+                <MudTh>تاریخ شروع</MudTh>
+                <MudTh>تاریخ پایان</MudTh>
+                <MudTh>وضعیت</MudTh>
+                <MudTh>سال جاری</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@context.Title</MudTd>
+                <MudTd>@context.StartDate.ToString("yyyy/MM/dd")</MudTd>
+                <MudTd>@context.EndDate.ToString("yyyy/MM/dd")</MudTd>
+                <MudTd>
+                    <MudChip T="string" Color="@(context.IsClosed ? Color.Error : Color.Success)" Size="Size.Small">
+                        @(context.IsClosed ? "بسته شده" : "باز")
+                    </MudChip>
+                </MudTd>
+                <MudTd>
+                    @if (context.IsCurrent)
+                    {
+                        <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" />
+                    }
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    }
+</MudPaper>
+
+@code {
+    private List<FiscalYearDto> _years = new();
+    private bool _loading = true;
+    private bool _saving = false;
+    private FiscalYearFormModel _newYear = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadYears();
+    }
+
+    private async Task LoadYears()
+    {
+        try
+        {
+            _loading = true;
+            var client = HttpClientFactory.CreateClient("NasimHesabAPI");
+            _years = await client.GetFromJsonAsync<List<FiscalYearDto>>("api/v1/fiscal-years") ?? new();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"خطا در بارگذاری سال‌های مالی: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task SaveFiscalYear()
+    {
+        if (string.IsNullOrWhiteSpace(_newYear.Title) || _newYear.StartDate == null || _newYear.EndDate == null)
+        {
+            Snackbar.Add("عنوان، تاریخ شروع و پایان الزامی است", Severity.Warning);
+            return;
+        }
+
+        try
+        {
+            _saving = true;
+
+            var requestBody = new
+            {
+                title = _newYear.Title,
+                startDate = _newYear.StartDate,
+                endDate = _newYear.EndDate,
+                isCurrent = _newYear.IsCurrent
+            };
+
+            var client = HttpClientFactory.CreateClient("NasimHesabAPI");
+            var response = await client.PostAsJsonAsync("api/v1/fiscal-years", requestBody);
+
+            if (response.IsSuccessStatusCode)
+            {
+                Snackbar.Add("سال مالی با موفقیت ثبت شد", Severity.Success);
+                _newYear = new FiscalYearFormModel();
+                await LoadYears();
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                Snackbar.Add($"خطا در ثبت: {error}", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"خطا: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    public class FiscalYearFormModel
+    {
+        public string Title { get; set; } = string.Empty;
+        public DateTime? StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public bool IsCurrent { get; set; }
+    }
+
+    public class FiscalYearDto
+    {
+        public Guid Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+        public bool IsClosed { get; set; }
+        public bool IsCurrent { get; set; }
+    }
+}

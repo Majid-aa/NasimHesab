@@ -1,0 +1,31 @@
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="NasimHesab.Web.styles.css" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --nh-font: 'Vazirmatn', Tahoma, Arial, sans-serif;
+        }
+        html, body {
+            font-family: var(--nh-font) !important;
+            direction: rtl;
+        }
+        .mud-typography, .mud-button-root, .mud-input, .mud-table-cell, .mud-nav-link, .mud-chip {
+            font-family: var(--nh-font) !important;
+        }
+    </style>
+    <HeadOutlet />
+</head>
+<body>
+    <Routes />
+    <script src="_framework/blazor.web.js"></script>
+    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+</body>
+</html>

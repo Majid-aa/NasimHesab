@@ -1,0 +1,217 @@
+﻿@page "/invoices/new"
+@inject IHttpClientFactory HttpClientFactory
+@inject ISnackbar Snackbar
+@inject NavigationManager NavigationManager
+
+<PageTitle>فاکتور جدید - نسیم حساب</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-4">ثبت فاکتور جدید</MudText>
+
+<MudPaper Elevation="2" Class="pa-4">
+    <MudForm @ref="_form" Model="@_model">
+        <MudGrid>
+            <MudItem xs="12" sm="6" md="3">
+                <MudTextField @bind-Value="_model.InvoiceNumber" Label="شماره فاکتور" Required="true" RequiredError="شماره فاکتور الزامی است" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudDatePicker @bind-Date="_model.InvoiceDate" Label="تاریخ فاکتور" />
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudSelect T="int" @bind-Value="_model.Type" Label="نوع فاکتور">
+                    <MudSelectItem Value="1">فروش</MudSelectItem>
+                    <MudSelectItem Value="2">خرید</MudSelectItem>
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6" md="3">
+                <MudTextField @bind-Value="_model.TaxAmount" Label="مبلغ مالیات" T="decimal" />
+            </MudItem>
+
+            <MudItem xs="12" sm="6">
+                <MudTextField @bind-Value="_model.CustomerName" Label="نام طرف حساب" Required="true" RequiredError="نام طرف حساب الزامی است" />
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudTextField @bind-Value="_model.CustomerPhone" Label="شماره تماس" />
+            </MudItem>
+
+            <MudItem xs="12">
+                <MudTextField @bind-Value="_model.Description" Label="توضیحات" Lines="2" />
+            </MudItem>
+        </MudGrid>
+
+        <MudDivider Class="my-4" />
+
+        <MudStack Row="true" Justify="Justify.SpaceBetween" Class="mb-2">
+            <MudText Typo="Typo.h6">اقلام فاکتور</MudText>
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="@AddItem">
+                افزودن قلم
+            </MudButton>
+        </MudStack>
+
+        <MudTable Items="@_model.Items" Hover="true" Dense="true">
+            <HeaderContent>
+                <MudTh>کالا/خدمات</MudTh>
+                <MudTh>کد</MudTh>
+                <MudTh>تعداد</MudTh>
+                <MudTh>قیمت واحد</MudTh>
+                <MudTh>واحد</MudTh>
+                <MudTh>جمع</MudTh>
+                <MudTh></MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>
+                    <MudTextField @bind-Value="context.ItemName" Placeholder="نام کالا" />
+                </MudTd>
+                <MudTd>
+                    <MudTextField @bind-Value="context.ItemCode" Placeholder="کد" />
+                </MudTd>
+                <MudTd>
+                    <MudTextField @bind-Value="context.Quantity" T="decimal" Placeholder="تعداد" />
+                </MudTd>
+                <MudTd>
+                    <MudTextField @bind-Value="context.UnitPrice" T="decimal" Placeholder="قیمت" />
+                </MudTd>
+                <MudTd>
+                    <MudTextField @bind-Value="context.Unit" Placeholder="عدد" />
+                </MudTd>
+                <MudTd>
+                    @((context.UnitPrice * context.Quantity).ToString("N0"))
+                </MudTd>
+                <MudTd>
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" OnClick="@(() => RemoveItem(context))" />
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+
+        <MudStack Row="true" Justify="Justify.FlexEnd" Class="mt-4">
+            <MudText Typo="Typo.h6">
+                جمع کل: @GetTotalAmount().ToString("N0") تومان
+            </MudText>
+        </MudStack>
+        <MudStack Row="true" Justify="Justify.FlexEnd">
+            <MudText Typo="Typo.h6">
+                مبلغ نهایی (با مالیات): @(GetTotalAmount() + _model.TaxAmount).ToString("N0") تومان
+            </MudText>
+        </MudStack>
+
+        <MudStack Row="true" Justify="Justify.FlexEnd" Class="mt-4" Spacing="2">
+            <MudButton Variant="Variant.Outlined" Href="/invoices">انصراف</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@SaveInvoice" Disabled="@_saving">
+                @if (_saving)
+                {
+                    <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                }
+                ثبت فاکتور
+            </MudButton>
+        </MudStack>
+    </MudForm>
+</MudPaper>
+
+@code {
+    private MudForm _form = null!;
+    private InvoiceFormModel _model = new();
+    private bool _saving = false;
+
+    protected override void OnInitialized()
+    {
+        _model.InvoiceDate = DateTime.Now;
+        AddItem();
+    }
+
+    private void AddItem()
+    {
+        _model.Items.Add(new InvoiceItemFormModel { Unit = "عدد", Quantity = 1 });
+    }
+
+    private void RemoveItem(InvoiceItemFormModel item)
+    {
+        _model.Items.Remove(item);
+    }
+
+    private decimal GetTotalAmount()
+    {
+        return _model.Items.Sum(i => i.UnitPrice * i.Quantity);
+    }
+
+    private async Task SaveInvoice()
+    {
+        if (string.IsNullOrWhiteSpace(_model.InvoiceNumber) || string.IsNullOrWhiteSpace(_model.CustomerName))
+        {
+            Snackbar.Add("شماره فاکتور و نام طرف حساب الزامی است", Severity.Warning);
+            return;
+        }
+
+        if (!_model.Items.Any() || _model.Items.Any(i => string.IsNullOrWhiteSpace(i.ItemName)))
+        {
+            Snackbar.Add("حداقل یک قلم با نام معتبر باید ثبت شود", Severity.Warning);
+            return;
+        }
+
+        try
+        {
+            _saving = true;
+
+            var requestBody = new
+            {
+                invoiceNumber = _model.InvoiceNumber,
+                invoiceDate = _model.InvoiceDate ?? DateTime.Now,
+                type = _model.Type,
+                customerName = _model.CustomerName,
+                customerPhone = _model.CustomerPhone,
+                taxAmount = _model.TaxAmount,
+                description = _model.Description,
+                items = _model.Items.Select(i => new
+                {
+                    itemName = i.ItemName,
+                    itemCode = i.ItemCode,
+                    unitPrice = i.UnitPrice,
+                    quantity = i.Quantity,
+                    unit = i.Unit,
+                    description = (string?)null
+                })
+            };
+
+            var client = HttpClientFactory.CreateClient("NasimHesabAPI");
+            var response = await client.PostAsJsonAsync("api/v1/invoices", requestBody);
+
+            if (response.IsSuccessStatusCode)
+            {
+                Snackbar.Add("فاکتور با موفقیت ثبت شد", Severity.Success);
+                NavigationManager.NavigateTo("/invoices");
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                Snackbar.Add($"خطا در ثبت فاکتور: {error}", Severity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"خطا: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    public class InvoiceFormModel
+    {
+        public string InvoiceNumber { get; set; } = string.Empty;
+        public DateTime? InvoiceDate { get; set; }
+        public int Type { get; set; } = 1;
+        public string CustomerName { get; set; } = string.Empty;
+        public string CustomerPhone { get; set; } = string.Empty;
+        public decimal TaxAmount { get; set; }
+        public string Description { get; set; } = string.Empty;
+        public List<InvoiceItemFormModel> Items { get; set; } = new();
+    }
+
+    public class InvoiceItemFormModel
+    {
+        public string ItemName { get; set; } = string.Empty;
+        public string ItemCode { get; set; } = string.Empty;
+        public decimal UnitPrice { get; set; }
+        public decimal Quantity { get; set; } = 1;
+        public string Unit { get; set; } = "عدد";
+    }
+}

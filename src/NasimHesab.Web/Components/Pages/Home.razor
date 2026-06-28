@@ -1,0 +1,30 @@
+﻿@page "/"
+
+<PageTitle>داشبورد - نسیم حساب</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-4">داشبورد</MudText>
+
+<MudGrid>
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-4" Elevation="2">
+            <MudStack Row="true" AlignItems="AlignItems.Center">
+                <MudIcon Icon="@Icons.Material.Filled.AccountTree" Color="Color.Primary" Size="Size.Large" />
+                <MudStack Spacing="0">
+                    <MudText Typo="Typo.h5">حساب‌ها</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">درخت حساب‌های مالی</MudText>
+                </MudStack>
+            </MudStack>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="3">
+        <MudPaper Class="pa-4" Elevation="2">
+            <MudStack Row="true" AlignItems="AlignItems.Center">
+                <MudIcon Icon="@Icons.Material.Filled.Receipt" Color="Color.Secondary" Size="Size.Large" />
+                <MudStack Spacing="0">
+                    <MudText Typo="Typo.h5">اسناد</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">اسناد حسابداری</MudText>
+                </MudStack>
+            </MudStack>
+        </MudPaper>
+    </MudItem>
+</MudGrid>

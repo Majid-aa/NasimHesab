@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NasimHesab.Application/NasimHesab.Application.csproj" />
+    <Project Path="src/NasimHesab.Domain/NasimHesab.Domain.csproj" />
+    <Project Path="src/NasimHesab.Infrastructure/NasimHesab.Infrastructure.csproj" />
+    <Project Path="src/NasimHesab.Web/NasimHesab.Web.csproj" />
+    <Project Path="src/NasimHesab.WebAPI/NasimHesab.WebAPI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NasimHesab.IntegrationTests/NasimHesab.IntegrationTests.csproj" />
+    <Project Path="tests/NasimHesab.UnitTests/NasimHesab.UnitTests.csproj" />
+  </Folder>
+</Solution>

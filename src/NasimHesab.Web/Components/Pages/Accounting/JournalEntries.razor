@@ -1,0 +1,156 @@
+﻿@page "/journal-entries"
+@inject IHttpClientFactory HttpClientFactory
+@inject ISnackbar Snackbar
+
+<PageTitle>اسناد حسابداری - نسیم حساب</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-4">اسناد حسابداری</MudText>
+
+<MudPaper Elevation="2" Class="pa-4">
+    <MudStack Row="true" Class="mb-4" Justify="Justify.SpaceBetween">
+        <MudText Typo="Typo.h6">لیست اسناد</MudText>
+    </MudStack>
+
+    @if (_loading)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+    else
+    {
+        <MudTable Items="@_entries" Hover="true" Striped="true" Dense="true">
+            <HeaderContent>
+                <MudTh>شماره سند</MudTh>
+                <MudTh>تاریخ</MudTh>
+                <MudTh>نوع</MudTh>
+                <MudTh>شرح</MudTh>
+                <MudTh>جمع بدهکار</MudTh>
+                <MudTh>جمع بستانکار</MudTh>
+                <MudTh>وضعیت</MudTh>
+                <MudTh></MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@context.DocumentNumber</MudTd>
+                <MudTd>@context.DocumentDate.ToString("yyyy/MM/dd")</MudTd>
+                <MudTd>@GetTypeName((int)context.Type)</MudTd>
+                <MudTd>@context.Description</MudTd>
+                <MudTd>@context.TotalDebit.ToString("N0")</MudTd>
+                <MudTd>@context.TotalCredit.ToString("N0")</MudTd>
+                <MudTd>
+                    <MudChip T="string" Color="@GetStatusColor((int)context.Status)" Size="Size.Small">@GetStatusName((int)context.Status)</MudChip>
+                </MudTd>
+                <MudTd>
+                    <MudIconButton Icon="@Icons.Material.Filled.Visibility" Size="Size.Small" Color="Color.Primary" OnClick="@(() => ToggleDetails(context.Id))" />
+                </MudTd>
+            </RowTemplate>
+            <ChildRowContent>
+                @if (_expandedId == context.Id)
+                {
+                    <MudTr>
+                        <td colspan="8">
+                            <MudPaper Class="pa-3 ma-2" Elevation="0" Outlined="true">
+                                <MudTable Items="@context.Lines" Dense="true" Hover="false" Elevation="0">
+                                    <HeaderContent>
+                                        <MudTh>کد حساب</MudTh>
+                                        <MudTh>عنوان حساب</MudTh>
+                                        <MudTh>بدهکار</MudTh>
+                                        <MudTh>بستانکار</MudTh>
+                                        <MudTh>شرح ردیف</MudTh>
+                                    </HeaderContent>
+                                    <RowTemplate Context="line">
+                                        <MudTd>@line.AccountCode</MudTd>
+                                        <MudTd>@line.AccountName</MudTd>
+                                        <MudTd>@(line.Debit > 0 ? line.Debit.ToString("N0") : "-")</MudTd>
+                                        <MudTd>@(line.Credit > 0 ? line.Credit.ToString("N0") : "-")</MudTd>
+                                        <MudTd>@line.Description</MudTd>
+                                    </RowTemplate>
+                                </MudTable>
+                            </MudPaper>
+                        </td>
+                    </MudTr>
+                }
+            </ChildRowContent>
+        </MudTable>
+    }
+</MudPaper>
+
+@code {
+    private List<JournalEntryDto> _entries = new();
+    private bool _loading = true;
+    private Guid? _expandedId = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadEntries();
+    }
+
+    private async Task LoadEntries()
+    {
+        try
+        {
+            _loading = true;
+            var client = HttpClientFactory.CreateClient("NasimHesabAPI");
+            _entries = await client.GetFromJsonAsync<List<JournalEntryDto>>("api/v1/journal-entries") ?? new();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"خطا در بارگذاری اسناد: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void ToggleDetails(Guid id)
+    {
+        _expandedId = _expandedId == id ? null : id;
+    }
+
+    private string GetTypeName(int type) => type switch
+    {
+        1 => "دستی",
+        2 => "اتوماتیک",
+        _ => "نامشخص"
+    };
+
+    private string GetStatusName(int status) => status switch
+    {
+        1 => "پیش‌نویس",
+        2 => "تایید شده",
+        3 => "لغو شده",
+        _ => "نامشخص"
+    };
+
+    private Color GetStatusColor(int status) => status switch
+    {
+        1 => Color.Default,
+        2 => Color.Success,
+        3 => Color.Error,
+        _ => Color.Default
+    };
+
+    public class JournalEntryLineDto
+    {
+        public Guid Id { get; set; }
+        public Guid AccountId { get; set; }
+        public string AccountName { get; set; } = string.Empty;
+        public string AccountCode { get; set; } = string.Empty;
+        public decimal Debit { get; set; }
+        public decimal Credit { get; set; }
+        public string? Description { get; set; }
+    }
+
+    public class JournalEntryDto
+    {
+        public Guid Id { get; set; }
+        public string DocumentNumber { get; set; } = string.Empty;
+        public DateTime DocumentDate { get; set; }
+        public int Type { get; set; }
+        public int Status { get; set; }
+        public string Description { get; set; } = string.Empty;
+        public Guid FiscalYearId { get; set; }
+        public decimal TotalDebit { get; set; }
+        public decimal TotalCredit { get; set; }
+        public List<JournalEntryLineDto> Lines { get; set; } = new();
+    }
+}

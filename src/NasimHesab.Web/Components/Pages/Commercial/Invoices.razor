@@ -1,0 +1,112 @@
+﻿@page "/invoices"
+@inject IHttpClientFactory HttpClientFactory
+@inject ISnackbar Snackbar
+
+<PageTitle>فاکتورها - نسیم حساب</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-4">فاکتورهای فروش و خرید</MudText>
+
+<MudPaper Elevation="2" Class="pa-4">
+    <MudStack Row="true" Class="mb-4" Justify="Justify.SpaceBetween">
+        <MudText Typo="Typo.h6">لیست فاکتورها</MudText>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Href="/invoices/new">فاکتور جدید</MudButton>
+    </MudStack>
+
+    @if (_loading)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+    else
+    {
+        <MudTable Items="@_invoices" Hover="true" Striped="true" Dense="true">
+            <HeaderContent>
+                <MudTh>شماره فاکتور</MudTh>
+                <MudTh>تاریخ</MudTh>
+                <MudTh>نوع</MudTh>
+                <MudTh>طرف حساب</MudTh>
+                <MudTh>جمع کل</MudTh>
+                <MudTh>مالیات</MudTh>
+                <MudTh>مبلغ نهایی</MudTh>
+                <MudTh>وضعیت</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@context.InvoiceNumber</MudTd>
+                <MudTd>@context.InvoiceDate.ToString("yyyy/MM/dd")</MudTd>
+                <MudTd>@GetTypeName((int)context.Type)</MudTd>
+                <MudTd>@context.CustomerName</MudTd>
+                <MudTd>@context.TotalAmount.ToString("N0")</MudTd>
+                <MudTd>@context.TaxAmount.ToString("N0")</MudTd>
+                <MudTd>@context.NetAmount.ToString("N0")</MudTd>
+                <MudTd>
+                    <MudChip T="string" Color="@GetStatusColor((int)context.Status)" Size="Size.Small">@GetStatusName((int)context.Status)</MudChip>
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    }
+</MudPaper>
+
+@code {
+    private List<InvoiceDto> _invoices = new();
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadInvoices();
+    }
+
+    private async Task LoadInvoices()
+    {
+        try
+        {
+            _loading = true;
+            var client = HttpClientFactory.CreateClient("NasimHesabAPI");
+            _invoices = await client.GetFromJsonAsync<List<InvoiceDto>>("api/v1/invoices") ?? new();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"خطا در بارگذاری فاکتورها: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private string GetTypeName(int type) => type switch
+    {
+        1 => "فروش",
+        2 => "خرید",
+        _ => "نامشخص"
+    };
+
+    private string GetStatusName(int status) => status switch
+    {
+        1 => "پیش‌نویس",
+        2 => "تأیید شده",
+        3 => "لغو شده",
+        _ => "نامشخص"
+    };
+
+    private Color GetStatusColor(int status) => status switch
+    {
+        1 => Color.Default,
+        2 => Color.Success,
+        3 => Color.Error,
+        _ => Color.Default
+    };
+
+    public class InvoiceDto
+    {
+        public Guid Id { get; set; }
+        public string InvoiceNumber { get; set; } = string.Empty;
+        public DateTime InvoiceDate { get; set; }
+        public int Type { get; set; }
+        public int Status { get; set; }
+        public string CustomerName { get; set; } = string.Empty;
+        public string CustomerPhone { get; set; } = string.Empty;
+        public decimal TotalAmount { get; set; }
+        public decimal TaxAmount { get; set; }
+        public decimal NetAmount { get; set; }
+        public string Description { get; set; } = string.Empty;
+    }
+}
