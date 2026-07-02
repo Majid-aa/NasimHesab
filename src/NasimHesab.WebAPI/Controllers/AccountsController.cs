@@ -1,4 +1,5 @@
-﻿using MediatR;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NasimHesab.Application.Features.Accounts.Commands.CreateAccount;
 using NasimHesab.Application.Features.Accounts.Commands.UpdateAccount;
@@ -7,6 +8,7 @@ using NasimHesab.Application.Features.Accounts.Queries.GetAccountsList;
 
 namespace NasimHesab.WebAPI.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/v1/accounts")]
 public class AccountsController : ControllerBase

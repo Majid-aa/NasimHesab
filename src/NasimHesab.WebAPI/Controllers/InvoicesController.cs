@@ -1,10 +1,12 @@
-﻿using MediatR;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NasimHesab.Application.Features.Invoices.Commands.CreateInvoice;
 using NasimHesab.Application.Features.Invoices.Queries.GetInvoicesList;
 
 namespace NasimHesab.WebAPI.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/v1/invoices")]
 public class InvoicesController : ControllerBase

@@ -1,10 +1,12 @@
-﻿using MediatR;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NasimHesab.Application.Features.JournalEntries.Commands.CreateJournalEntry;
 using NasimHesab.Application.Features.JournalEntries.Queries.GetJournalEntriesList;
 
 namespace NasimHesab.WebAPI.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/v1/journal-entries")]
 public class JournalEntriesController : ControllerBase

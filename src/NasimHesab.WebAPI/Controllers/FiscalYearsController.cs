@@ -1,10 +1,12 @@
-﻿using MediatR;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NasimHesab.Application.Features.FiscalYears.Commands.CreateFiscalYear;
 using NasimHesab.Application.Features.FiscalYears.Queries.GetFiscalYearsList;
 
 namespace NasimHesab.WebAPI.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/v1/fiscal-years")]
 public class FiscalYearsController : ControllerBase

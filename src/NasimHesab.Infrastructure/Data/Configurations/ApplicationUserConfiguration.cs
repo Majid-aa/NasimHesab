@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using NasimHesab.Domain.Entities.Identity;
+using NasimHesab.Infrastructure.Identity;
 
 namespace NasimHesab.Infrastructure.Data.Configurations;
 
