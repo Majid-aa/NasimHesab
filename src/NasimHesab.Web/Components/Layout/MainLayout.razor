@@ -1,4 +1,6 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@inject AuthService AuthService
+@inject NavigationManager Nav
 
 <MudThemeProvider Theme="@_theme" />
 <MudPopoverProvider />
@@ -11,34 +13,49 @@
                        OnClick="@ToggleDrawer" />
         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mr-4">
             <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet" Color="Color.Primary" Size="Size.Medium" />
-            <MudText Typo="Typo.h6" Class="nh-brand">نسیم حساب</MudText>
+            <MudText Typo="Typo.h6" Class="nh-brand">Ù†Ø³ÛŒÙ… Ø­Ø³Ø§Ø¨</MudText>
         </MudStack>
         <MudSpacer />
-        <MudText Typo="Typo.body2" Class="nh-subtitle">نرم‌افزار حسابداری جامع</MudText>
+        <AuthorizeView>
+            <Authorized>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudIcon Icon="@Icons.Material.Filled.Person" Color="Color.Primary" Size="Size.Small" />
+                    <MudText Typo="Typo.body2">@context.User.Identity?.Name</MudText>
+                    <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Outlined">
+                        @context.User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
+                    </MudChip>
+                    <MudIconButton Icon="@Icons.Material.Filled.Logout"
+                                   Color="Color.Default"
+                                   Size="Size.Small"
+                                   OnClick="HandleLogout"
+                                   Title="Ø®Ø±ÙˆØ¬" />
+                </MudStack>
+            </Authorized>
+        </AuthorizeView>
     </MudAppBar>
 
     <MudDrawer @bind-Open="_drawerOpen" Elevation="0" Variant="DrawerVariant.Responsive" Anchor="Anchor.End" Class="nh-drawer">
         <MudDrawerHeader Class="nh-drawer-header">
-            <MudText Typo="Typo.subtitle1" Class="nh-drawer-title">منوی اصلی</MudText>
+            <MudText Typo="Typo.subtitle1" Class="nh-drawer-title">Ù…Ù†ÙˆÛŒ Ø§ØµÙ„ÛŒ</MudText>
         </MudDrawerHeader>
         <MudNavMenu Class="nh-nav-menu">
             <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard">
-                داشبورد
+                Ø¯Ø§Ø´Ø¨ÙˆØ±Ø¯
             </MudNavLink>
-            <MudNavGroup Title="حسابداری مالی" Icon="@Icons.Material.Filled.AccountBalance" Expanded="true">
+            <MudNavGroup Title="Ø­Ø³Ø§Ø¨Ø¯Ø§Ø±ÛŒ Ù…Ø§Ù„ÛŒ" Icon="@Icons.Material.Filled.AccountBalance" Expanded="true">
                 <MudNavLink Href="/accounts" Icon="@Icons.Material.Filled.AccountTree">
-                    درخت حساب‌ها
+                    Ø¯Ø±Ø®Øª Ø­Ø³Ø§Ø¨â€ŒÙ‡Ø§
                 </MudNavLink>
                 <MudNavLink Href="/journal-entries" Icon="@Icons.Material.Filled.Receipt">
-                    اسناد حسابداری
+                    Ø§Ø³Ù†Ø§Ø¯ Ø­Ø³Ø§Ø¨Ø¯Ø§Ø±ÛŒ
                 </MudNavLink>
                 <MudNavLink Href="/fiscal-years" Icon="@Icons.Material.Filled.CalendarMonth">
-                    سال‌های مالی
+                    Ø³Ø§Ù„â€ŒÙ‡Ø§ÛŒ Ù…Ø§Ù„ÛŒ
                 </MudNavLink>
             </MudNavGroup>
-            <MudNavGroup Title="بازرگانی" Icon="@Icons.Material.Filled.ShoppingCart" Expanded="true">
+            <MudNavGroup Title="Ø¨Ø§Ø²Ø±Ú¯Ø§Ù†ÛŒ" Icon="@Icons.Material.Filled.ShoppingCart" Expanded="true">
                 <MudNavLink Href="/invoices" Icon="@Icons.Material.Filled.Receipt">
-                    فاکتورها
+                    ÙØ§Ú©ØªÙˆØ±Ù‡Ø§
                 </MudNavLink>
             </MudNavGroup>
         </MudNavMenu>
@@ -53,6 +70,12 @@
 
 @code {
     private bool _drawerOpen = true;
+
+    private async Task HandleLogout()
+    {
+        await AuthService.LogoutAsync();
+        Nav.NavigateTo("/login", forceLoad: true);
+    }
 
     private MudTheme _theme = new MudTheme
     {
