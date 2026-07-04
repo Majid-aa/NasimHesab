@@ -8,6 +8,9 @@ namespace NasimHesab.Web.Auth;
 public class JwtAuthenticationStateProvider : AuthenticationStateProvider
 {
     private readonly ILocalStorageService _localStorage;
+
+    public string? CurrentToken { get; private set; }
+
     private static readonly AuthenticationState Anonymous =
         new(new ClaimsPrincipal(new ClaimsIdentity()));
 
@@ -21,6 +24,7 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider
         try
         {
             var token = await _localStorage.GetItemAsStringAsync("auth_token");
+            CurrentToken = token;
             if (string.IsNullOrWhiteSpace(token))
                 return Anonymous;
 
@@ -51,6 +55,7 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider
     public async Task MarkUserAsAuthenticated(string token)
     {
         await _localStorage.SetItemAsStringAsync("auth_token", token);
+        CurrentToken = token;
         var claims = ParseClaimsFromJwt(token);
         var identity = new ClaimsIdentity(claims, "jwt");
         var user = new ClaimsPrincipal(identity);
@@ -60,8 +65,21 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider
     public async Task MarkUserAsLoggedOut()
     {
         await _localStorage.RemoveItemAsync("auth_token");
+        CurrentToken = null;
         NotifyAuthenticationStateChanged(Task.FromResult(Anonymous));
     }
+
+    public async Task<string?> GetTokenAsync()
+{
+    try
+    {
+        return await _localStorage.GetItemAsStringAsync("auth_token");
+    }
+    catch
+    {
+        return null;
+    }
+}
 
     private static IEnumerable<Claim>? ParseClaimsFromJwt(string token)
     {

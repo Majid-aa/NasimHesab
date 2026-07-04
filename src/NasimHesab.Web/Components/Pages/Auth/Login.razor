@@ -1,0 +1,77 @@
+@page "/login"
+@layout EmptyLayout
+@inject AuthService AuthService
+@inject NavigationManager Nav
+
+<PageTitle>ÙˆØ±ÙˆØ¯ - Ù†Ø³ÛŒÙ… Ø­Ø³Ø§Ø¨</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="d-flex align-center justify-center" Style="min-height:100vh">
+    <MudPaper Class="pa-8 rounded-xl" Elevation="3" Style="width:100%;max-width:420px">
+
+        <MudStack AlignItems="AlignItems.Center" Spacing="1" Class="mb-6">
+            <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
+                     Color="Color.Primary" Style="font-size:2.5rem" />
+            <MudText Typo="Typo.h5" Class="nh-brand">Ù†Ø³ÛŒÙ… Ø­Ø³Ø§Ø¨</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">ÙˆØ±ÙˆØ¯ Ø¨Ù‡ Ø­Ø³Ø§Ø¨ Ú©Ø§Ø±Ø¨Ø±ÛŒ</MudText>
+        </MudStack>
+
+        @if (!string.IsNullOrEmpty(_error))
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-4" Dense="true">@_error</MudAlert>
+        }
+
+        <MudTextField @bind-Value="_email"
+                      Label="Ø§ÛŒÙ…ÛŒÙ„"
+                      InputType="InputType.Email"
+                      Variant="Variant.Outlined"
+                      Class="mb-4"
+                      Disabled="_loading" />
+
+        <MudTextField @bind-Value="_password"
+                      Label="Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±"
+                      InputType="InputType.Password"
+                      Variant="Variant.Outlined"
+                      Class="mb-6"
+                      Disabled="_loading" />
+
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   FullWidth="true"
+                   Size="Size.Large"
+                   OnClick="HandleLogin"
+                   Disabled="_loading">
+            @if (_loading)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ml-2" />
+            }
+            ÙˆØ±ÙˆØ¯
+        </MudButton>
+
+        <MudDivider Class="my-4" />
+
+        <MudText Typo="Typo.body2" Align="Align.Center">
+            Ø­Ø³Ø§Ø¨ Ú©Ø§Ø±Ø¨Ø±ÛŒ Ù†Ø¯Ø§Ø±ÛŒØ¯ØŸ
+            <MudLink Href="/register">Ø«Ø¨Øªâ€ŒÙ†Ø§Ù…</MudLink>
+        </MudText>
+
+    </MudPaper>
+</MudContainer>
+
+@code {
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private string _error = string.Empty;
+    private bool _loading;
+
+    private async Task HandleLogin()
+    {
+        _error = string.Empty;
+        _loading = true;
+        var (success, error) = await AuthService.LoginAsync(_email, _password);
+        _loading = false;
+        if (success)
+            Nav.NavigateTo("/");
+        else
+            _error = error ?? "Ø®Ø·Ø§ÛŒ Ù†Ø§Ø´Ù†Ø§Ø®ØªÙ‡";
+    }
+}

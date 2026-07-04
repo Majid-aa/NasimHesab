@@ -18,12 +18,17 @@ builder.Services.AddScoped<AuthenticationStateProvider, JwtAuthenticationStatePr
 builder.Services.AddScoped<JwtAuthenticationStateProvider>();
 builder.Services.AddScoped<AuthService>();
 
-builder.Services.AddTransient<AuthTokenHandler>();
+builder.Services.AddScoped<AuthTokenHandler>();
 
 builder.Services.AddHttpClient("NasimHesabAPI", client =>
 {
-    client.BaseAddress = new Uri("https://localhost:7071/");
-}).AddHttpMessageHandler<AuthTokenHandler>();
+    client.BaseAddress = new Uri("http://localhost:5231/");
+})
+.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+{
+    ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+})
+.AddHttpMessageHandler<AuthTokenHandler>();
 
 var app = builder.Build();
 

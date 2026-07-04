@@ -1,0 +1,99 @@
+@page "/register"
+@layout EmptyLayout
+@inject AuthService AuthService
+@inject NavigationManager Nav
+
+<PageTitle>Ø«Ø¨Øªâ€ŒÙ†Ø§Ù… - Ù†Ø³ÛŒÙ… Ø­Ø³Ø§Ø¨</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="d-flex align-center justify-center" Style="min-height:100vh">
+    <MudPaper Class="pa-8 rounded-xl" Elevation="3" Style="width:100%;max-width:460px">
+
+        <MudStack AlignItems="AlignItems.Center" Spacing="1" Class="mb-6">
+            <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
+                     Color="Color.Primary" Style="font-size:2.5rem" />
+            <MudText Typo="Typo.h5" Class="nh-brand">Ù†Ø³ÛŒÙ… Ø­Ø³Ø§Ø¨</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">Ø§ÛŒØ¬Ø§Ø¯ Ø­Ø³Ø§Ø¨ Ø¬Ø¯ÛŒØ¯</MudText>
+        </MudStack>
+
+        @if (!string.IsNullOrEmpty(_error))
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-4" Dense="true">@_error</MudAlert>
+        }
+
+        <MudTextField @bind-Value="_fullName"
+                      Label="Ù†Ø§Ù… Ùˆ Ù†Ø§Ù… Ø®Ø§Ù†ÙˆØ§Ø¯Ú¯ÛŒ"
+                      Variant="Variant.Outlined"
+                      Class="mb-3"
+                      Disabled="_loading" />
+
+        <MudTextField @bind-Value="_companyName"
+                      Label="Ù†Ø§Ù… Ø´Ø±Ú©Øª / Ú©Ø³Ø¨â€ŒÙˆÚ©Ø§Ø±"
+                      Variant="Variant.Outlined"
+                      Class="mb-3"
+                      Disabled="_loading" />
+
+        <MudTextField @bind-Value="_email"
+                      Label="Ø§ÛŒÙ…ÛŒÙ„"
+                      InputType="InputType.Email"
+                      Variant="Variant.Outlined"
+                      Class="mb-3"
+                      Disabled="_loading" />
+
+        <MudTextField @bind-Value="_phoneNumber"
+                      Label="Ø´Ù…Ø§Ø±Ù‡ ØªÙ„ÙÙ† (09123456789)"
+                      Variant="Variant.Outlined"
+                      Class="mb-3"
+                      Disabled="_loading" />
+
+        <MudTextField @bind-Value="_password"
+                      Label="Ø±Ù…Ø² Ø¹Ø¨ÙˆØ± (Ø­Ø¯Ø§Ù‚Ù„ 6 Ú©Ø§Ø±Ø§Ú©ØªØ±)"
+                      InputType="InputType.Password"
+                      Variant="Variant.Outlined"
+                      Class="mb-6"
+                      Disabled="_loading" />
+
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   FullWidth="true"
+                   Size="Size.Large"
+                   OnClick="HandleRegister"
+                   Disabled="_loading">
+            @if (_loading)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ml-2" />
+            }
+            Ø«Ø¨Øªâ€ŒÙ†Ø§Ù…
+        </MudButton>
+
+        <MudDivider Class="my-4" />
+
+        <MudText Typo="Typo.body2" Align="Align.Center">
+            Ù‚Ø¨Ù„Ø§Ù‹ Ø«Ø¨Øªâ€ŒÙ†Ø§Ù… Ú©Ø±Ø¯Ù‡â€ŒØ§ÛŒØ¯ØŸ
+            <MudLink Href="/login">ÙˆØ±ÙˆØ¯</MudLink>
+        </MudText>
+
+    </MudPaper>
+</MudContainer>
+
+@code {
+    private string _fullName = string.Empty;
+    private string _companyName = string.Empty;
+    private string _email = string.Empty;
+    private string _phoneNumber = string.Empty;
+    private string _password = string.Empty;
+    private string _error = string.Empty;
+    private bool _loading;
+
+    private async Task HandleRegister()
+    {
+        _error = string.Empty;
+        _loading = true;
+        var (success, error) = await AuthService.RegisterAsync(
+            _fullName, _email, _phoneNumber, _password, _companyName);
+        _loading = false;
+        if (success)
+            Nav.NavigateTo("/");
+        else
+            _error = error ?? "Ø®Ø·Ø§ÛŒ Ù†Ø§Ø´Ù†Ø§Ø®ØªÙ‡";
+    }
+}

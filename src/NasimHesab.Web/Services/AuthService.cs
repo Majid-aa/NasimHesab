@@ -28,6 +28,7 @@ public class AuthService
             var result = await response.Content.ReadFromJsonAsync<AuthResponseDto>();
             if (result is null) return (false, "empty response");
             await _authStateProvider.MarkUserAsAuthenticated(result.Token);
+            TokenStore.Token = result.Token;
             return (true, null);
         }
         catch
