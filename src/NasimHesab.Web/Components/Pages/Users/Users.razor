@@ -1,0 +1,153 @@
+@page "/users"
+@attribute [Authorize(Roles = "TenantAdmin")]
+@using System.Net.Http.Json
+@inject IHttpClientFactory HttpClientFactory
+@inject ISnackbar Snackbar
+
+<PageTitle>User Management</PageTitle>
+
+<MudText Typo="Typo.h5" Class="mb-4">User Management</MudText>
+
+<MudPaper Class="pa-4 mb-4" Elevation="1">
+    <MudText Typo="Typo.subtitle1" Class="mb-3">Add New User</MudText>
+    <MudGrid>
+        <MudItem xs="12" sm="6">
+            <MudTextField @bind-Value="_newUser.FullName" Label="Full Name" Variant="Variant.Outlined" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudTextField @bind-Value="_newUser.Email" Label="Email" Variant="Variant.Outlined" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudTextField @bind-Value="_newUser.PhoneNumber" Label="Phone (09xxxxxxxxx)" Variant="Variant.Outlined" />
+        </MudItem>
+        <MudItem xs="12" sm="6">
+            <MudSelect @bind-Value="_newUser.Role" Label="Role" Variant="Variant.Outlined">
+                <MudSelectItem Value="@("TenantAdmin")">TenantAdmin</MudSelectItem>
+                <MudSelectItem Value="@("Accountant")">Accountant</MudSelectItem>
+                <MudSelectItem Value="@("Viewer")">Viewer</MudSelectItem>
+            </MudSelect>
+        </MudItem>
+        <MudItem xs="12">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                       OnClick="AddUser" Disabled="_adding">
+                Add User
+            </MudButton>
+        </MudItem>
+    </MudGrid>
+
+    @if (!string.IsNullOrEmpty(_tempPassword))
+    {
+        <MudAlert Severity="Severity.Success" Class="mt-3">
+            User created. Temporary password: <strong>@_tempPassword</strong>
+        </MudAlert>
+    }
+</MudPaper>
+
+<MudTable Items="_users" Loading="_loading" Hover="true" Elevation="1">
+    <HeaderContent>
+        <MudTh>Full Name</MudTh>
+        <MudTh>Email</MudTh>
+        <MudTh>Role</MudTh>
+        <MudTh>Change Role</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd>@context.FullName</MudTd>
+        <MudTd>@context.Email</MudTd>
+        <MudTd>
+            <MudChip T="string" Size="Size.Small" Color="Color.Primary">@context.Role</MudChip>
+        </MudTd>
+        <MudTd>
+            <MudSelect Value="@context.Role"
+                       ValueChanged="@((string r) => ChangeRole(context.UserId, r))"
+                       Variant="Variant.Outlined" Dense="true" Style="min-width:140px">
+                <MudSelectItem Value="@("TenantAdmin")">TenantAdmin</MudSelectItem>
+                <MudSelectItem Value="@("Accountant")">Accountant</MudSelectItem>
+                <MudSelectItem Value="@("Viewer")">Viewer</MudSelectItem>
+            </MudSelect>
+        </MudTd>
+    </RowTemplate>
+</MudTable>
+
+@code {
+    private List<TenantUserDto> _users = [];
+    private bool _loading = true;
+    private bool _adding;
+    private string _tempPassword = string.Empty;
+    private AddUserModel _newUser = new();
+    private HttpClient _http = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _http = HttpClientFactory.CreateClient("NasimHesabAPI");
+        await LoadUsers();
+    }
+
+    private async Task LoadUsers()
+    {
+        _loading = true;
+        try
+        {
+            var result = await _http.GetFromJsonAsync<List<TenantUserDto>>("api/v1/users");
+            _users = result ?? [];
+        }
+        catch { Snackbar.Add("Error loading users", Severity.Error); }
+        _loading = false;
+    }
+
+    private async Task AddUser()
+    {
+        _adding = true;
+        _tempPassword = string.Empty;
+        try
+        {
+            var response = await _http.PostAsJsonAsync("api/v1/users", _newUser);
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<AddUserResult>();
+                _tempPassword = result?.TemporaryPassword ?? string.Empty;
+                _newUser = new();
+                await LoadUsers();
+                Snackbar.Add("User added successfully", Severity.Success);
+            }
+            else { Snackbar.Add("Error adding user", Severity.Error); }
+        }
+        catch { Snackbar.Add("Connection error", Severity.Error); }
+        _adding = false;
+    }
+
+    private async Task ChangeRole(Guid userId, string newRole)
+    {
+        try
+        {
+            var response = await _http.PutAsJsonAsync($"api/v1/users/{userId}/role",
+                new { NewRole = newRole });
+            if (response.IsSuccessStatusCode)
+            {
+                await LoadUsers();
+                Snackbar.Add("Role changed", Severity.Success);
+            }
+        }
+        catch { Snackbar.Add("Error changing role", Severity.Error); }
+    }
+
+    private class AddUserModel
+    {
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string PhoneNumber { get; set; } = string.Empty;
+        public string Role { get; set; } = "Accountant";
+    }
+
+    private class TenantUserDto
+    {
+        public Guid UserId { get; set; }
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Role { get; set; } = string.Empty;
+    }
+
+    private class AddUserResult
+    {
+        public string TemporaryPassword { get; set; } = string.Empty;
+    }
+}

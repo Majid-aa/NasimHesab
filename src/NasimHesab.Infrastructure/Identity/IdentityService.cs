@@ -79,4 +79,19 @@ public class IdentityService : IIdentityService
 
         return Application.Common.Models.IdentityResult.Success(user.Id);
     }
+    public async Task<List<UserAuthInfo>> GetUsersInTenantAsync(Guid tenantId)
+    {
+        var users = _userManager.Users.Where(u => u.TenantId == tenantId).ToList();
+        var result = new List<UserAuthInfo>();
+        foreach (var user in users)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+            result.Add(new UserAuthInfo(
+                user.Id, user.TenantId,
+                user.Email ?? string.Empty,
+                user.FullName,
+                roles.FirstOrDefault() ?? string.Empty));
+        }
+        return result;
+    }
 }

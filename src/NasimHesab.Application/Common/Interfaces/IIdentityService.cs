@@ -19,6 +19,8 @@ public interface IIdentityService
     Task<UserAuthInfo?> FindUserInTenantAsync(Guid userId, Guid tenantId);
 
     Task<IdentityResult> ChangeUserRoleAsync(Guid userId, string newRoleName);
+
+    Task<List<UserAuthInfo>> GetUsersInTenantAsync(Guid tenantId);
 }
 
 public record UserAuthInfo(
