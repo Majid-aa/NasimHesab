@@ -25,6 +25,8 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider
         {
             var token = await _localStorage.GetItemAsStringAsync("auth_token");
             CurrentToken = token;
+            TokenStore.Token = token;
+
             if (string.IsNullOrWhiteSpace(token))
                 return Anonymous;
 
@@ -39,6 +41,7 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider
                 if (expTime < DateTimeOffset.UtcNow)
                 {
                     await _localStorage.RemoveItemAsync("auth_token");
+                    TokenStore.Token = null;
                     return Anonymous;
                 }
             }
@@ -56,6 +59,7 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider
     {
         await _localStorage.SetItemAsStringAsync("auth_token", token);
         CurrentToken = token;
+        TokenStore.Token = token;
         var claims = ParseClaimsFromJwt(token);
         var identity = new ClaimsIdentity(claims, "jwt");
         var user = new ClaimsPrincipal(identity);
@@ -66,20 +70,21 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider
     {
         await _localStorage.RemoveItemAsync("auth_token");
         CurrentToken = null;
+        TokenStore.Token = null;
         NotifyAuthenticationStateChanged(Task.FromResult(Anonymous));
     }
 
     public async Task<string?> GetTokenAsync()
-{
-    try
     {
-        return await _localStorage.GetItemAsStringAsync("auth_token");
+        try
+        {
+            return await _localStorage.GetItemAsStringAsync("auth_token");
+        }
+        catch
+        {
+            return null;
+        }
     }
-    catch
-    {
-        return null;
-    }
-}
 
     private static IEnumerable<Claim>? ParseClaimsFromJwt(string token)
     {
