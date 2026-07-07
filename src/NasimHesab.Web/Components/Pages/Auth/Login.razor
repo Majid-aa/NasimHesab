@@ -3,7 +3,7 @@
 @inject AuthService AuthService
 @inject NavigationManager Nav
 
-<PageTitle>ÙˆØ±ÙˆØ¯ - Ù†Ø³ÛŒÙ… Ø­Ø³Ø§Ø¨</PageTitle>
+<PageTitle>ورود - نسیم حساب</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.Small" Class="d-flex align-center justify-center" Style="min-height:100vh">
     <MudPaper Class="pa-8 rounded-xl" Elevation="3" Style="width:100%;max-width:420px">
@@ -11,8 +11,8 @@
         <MudStack AlignItems="AlignItems.Center" Spacing="1" Class="mb-6">
             <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
                      Color="Color.Primary" Style="font-size:2.5rem" />
-            <MudText Typo="Typo.h5" Class="nh-brand">Ù†Ø³ÛŒÙ… Ø­Ø³Ø§Ø¨</MudText>
-            <MudText Typo="Typo.body2" Color="Color.Secondary">ÙˆØ±ÙˆØ¯ Ø¨Ù‡ Ø­Ø³Ø§Ø¨ Ú©Ø§Ø±Ø¨Ø±ÛŒ</MudText>
+            <MudText Typo="Typo.h5" Class="nh-brand">نسیم حساب</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">ورود به حساب کاربری</MudText>
         </MudStack>
 
         @if (!string.IsNullOrEmpty(_error))
@@ -21,14 +21,14 @@
         }
 
         <MudTextField @bind-Value="_email"
-                      Label="Ø§ÛŒÙ…ÛŒÙ„"
+                      Label="ایمیل"
                       InputType="InputType.Email"
                       Variant="Variant.Outlined"
                       Class="mb-4"
                       Disabled="_loading" />
 
         <MudTextField @bind-Value="_password"
-                      Label="Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±"
+                      Label="رمز عبور"
                       InputType="InputType.Password"
                       Variant="Variant.Outlined"
                       Class="mb-6"
@@ -44,14 +44,14 @@
             {
                 <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ml-2" />
             }
-            ÙˆØ±ÙˆØ¯
+            ورود
         </MudButton>
 
         <MudDivider Class="my-4" />
 
         <MudText Typo="Typo.body2" Align="Align.Center">
-            Ø­Ø³Ø§Ø¨ Ú©Ø§Ø±Ø¨Ø±ÛŒ Ù†Ø¯Ø§Ø±ÛŒØ¯ØŸ
-            <MudLink Href="/register">Ø«Ø¨Øªâ€ŒÙ†Ø§Ù…</MudLink>
+            حساب کاربری ندارید؟
+            <MudLink Href="/register">ثبت‌نام</MudLink>
         </MudText>
 
     </MudPaper>
@@ -72,6 +72,6 @@
         if (success)
             Nav.NavigateTo("/");
         else
-            _error = error ?? "Ø®Ø·Ø§ÛŒ Ù†Ø§Ø´Ù†Ø§Ø®ØªÙ‡";
+            _error = error ?? "خطای ناشناخته";
     }
 }

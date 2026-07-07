@@ -3,7 +3,7 @@
 @inject AuthService AuthService
 @inject NavigationManager Nav
 
-<PageTitle>Ø«Ø¨Øªâ€ŒÙ†Ø§Ù… - Ù†Ø³ÛŒÙ… Ø­Ø³Ø§Ø¨</PageTitle>
+<PageTitle>ثبت‌نام - نسیم حساب</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.Small" Class="d-flex align-center justify-center" Style="min-height:100vh">
     <MudPaper Class="pa-8 rounded-xl" Elevation="3" Style="width:100%;max-width:460px">
@@ -11,8 +11,8 @@
         <MudStack AlignItems="AlignItems.Center" Spacing="1" Class="mb-6">
             <MudIcon Icon="@Icons.Material.Filled.AccountBalanceWallet"
                      Color="Color.Primary" Style="font-size:2.5rem" />
-            <MudText Typo="Typo.h5" Class="nh-brand">Ù†Ø³ÛŒÙ… Ø­Ø³Ø§Ø¨</MudText>
-            <MudText Typo="Typo.body2" Color="Color.Secondary">Ø§ÛŒØ¬Ø§Ø¯ Ø­Ø³Ø§Ø¨ Ø¬Ø¯ÛŒØ¯</MudText>
+            <MudText Typo="Typo.h5" Class="nh-brand">نسیم حساب</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">ایجاد حساب جدید</MudText>
         </MudStack>
 
         @if (!string.IsNullOrEmpty(_error))
@@ -21,32 +21,32 @@
         }
 
         <MudTextField @bind-Value="_fullName"
-                      Label="Ù†Ø§Ù… Ùˆ Ù†Ø§Ù… Ø®Ø§Ù†ÙˆØ§Ø¯Ú¯ÛŒ"
+                      Label="نام و نام خانوادگی"
                       Variant="Variant.Outlined"
                       Class="mb-3"
                       Disabled="_loading" />
 
         <MudTextField @bind-Value="_companyName"
-                      Label="Ù†Ø§Ù… Ø´Ø±Ú©Øª / Ú©Ø³Ø¨â€ŒÙˆÚ©Ø§Ø±"
+                      Label="نام شرکت / کسب‌وکار"
                       Variant="Variant.Outlined"
                       Class="mb-3"
                       Disabled="_loading" />
 
         <MudTextField @bind-Value="_email"
-                      Label="Ø§ÛŒÙ…ÛŒÙ„"
+                      Label="ایمیل"
                       InputType="InputType.Email"
                       Variant="Variant.Outlined"
                       Class="mb-3"
                       Disabled="_loading" />
 
         <MudTextField @bind-Value="_phoneNumber"
-                      Label="Ø´Ù…Ø§Ø±Ù‡ ØªÙ„ÙÙ† (09123456789)"
+                      Label="شماره تلفن (09123456789)"
                       Variant="Variant.Outlined"
                       Class="mb-3"
                       Disabled="_loading" />
 
         <MudTextField @bind-Value="_password"
-                      Label="Ø±Ù…Ø² Ø¹Ø¨ÙˆØ± (Ø­Ø¯Ø§Ù‚Ù„ 6 Ú©Ø§Ø±Ø§Ú©ØªØ±)"
+                      Label="رمز عبور (حداقل 6 کاراکتر)"
                       InputType="InputType.Password"
                       Variant="Variant.Outlined"
                       Class="mb-6"
@@ -62,14 +62,14 @@
             {
                 <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="ml-2" />
             }
-            Ø«Ø¨Øªâ€ŒÙ†Ø§Ù…
+            ثبت‌نام
         </MudButton>
 
         <MudDivider Class="my-4" />
 
         <MudText Typo="Typo.body2" Align="Align.Center">
-            Ù‚Ø¨Ù„Ø§Ù‹ Ø«Ø¨Øªâ€ŒÙ†Ø§Ù… Ú©Ø±Ø¯Ù‡â€ŒØ§ÛŒØ¯ØŸ
-            <MudLink Href="/login">ÙˆØ±ÙˆØ¯</MudLink>
+            قبلاً ثبت‌نام کرده‌اید؟
+            <MudLink Href="/login">ورود</MudLink>
         </MudText>
 
     </MudPaper>
@@ -94,6 +94,6 @@
         if (success)
             Nav.NavigateTo("/");
         else
-            _error = error ?? "Ø®Ø·Ø§ÛŒ Ù†Ø§Ø´Ù†Ø§Ø®ØªÙ‡";
+            _error = error ?? "خطای ناشناخته";
     }
 }
